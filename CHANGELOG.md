@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.7.0 (2026-12-28)
+
+- Building permits of France (Growth plan): `ParcelBuildingPermits`, `ParcelBuildingPermitPages`, `SearchBuildingPermits` and `SearchBuildingPermitPages`. 2.8 million permits granted since 2013, on a parcel or around a point, with the company that asked for each one.
+- Crop history (Growth plan): `ParcelCropHistory`. What was declared on a parcel, year by year, in Austria, Belgium (Wallonia), Finland, France, Portugal and Sweden.
+- Two more batch layers, `crop-history` and `building-permits`: 19 in all.
+- New lists: `PermitCountryCodes`, `CropHistoryCountryCodes`. Luxembourg joins `AreaCountryCodes` and `ParcelMapCodes`.
+- The plan each function needs since 28 December 2026: the electricity grid, EUDR plots, company land, the search by filters, the parcels of an area and the fields by crop need Growth. Prices and units are the same.
+
 ## 2.6.1 (2026-12-25)
 
 - The library has its own repository. Module path: `github.com/TheHiddenPandaDev/catastrogps-go/v2`.

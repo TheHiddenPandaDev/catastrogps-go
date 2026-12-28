@@ -24,6 +24,12 @@ var walkCases = []walkCase{
 	{"ParcelSalesPages", func(c *Client, cursor string) walker {
 		return c.ParcelSalesPages("33529000CO0004", "FR", SalesFilters{Radius: 1000, Cursor: cursor})
 	}, "/v1/parcels/33529000CO0004/sales", params("country", "FR", "radius", "1000")},
+	{"ParcelBuildingPermitPages", func(c *Client, cursor string) walker {
+		return c.ParcelBuildingPermitPages("34172000SE0104", "FR", PermitFilters{Cursor: cursor})
+	}, "/v1/parcels/34172000SE0104/building-permits", params("country", "FR")},
+	{"SearchBuildingPermitPages", func(c *Client, cursor string) walker {
+		return c.SearchBuildingPermitPages(teste, PermitFilters{Cursor: cursor})
+	}, "/v1/search/building-permits", params("country", "FR", "lat", "44.5487", "lng", "-1.1666")},
 	{"SearchSalesPages", func(c *Client, cursor string) walker {
 		return c.SearchSalesPages(teste, SalesFilters{Limit: 50, Cursor: cursor})
 	}, "/v1/search/sales", params("country", "FR", "lat", "44.5487", "lng", "-1.1666", "limit", "50")},

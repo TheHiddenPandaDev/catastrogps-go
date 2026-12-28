@@ -55,6 +55,24 @@ var endpointCases = []endpointCase{
 		return errorOf(c.SearchSales(ctx, teste, SalesFilters{Radius: 500, Sort: "price"}))
 	}, "/v1/search/sales", params("country", "FR", "lat", "44.5487", "lng", "-1.1666", "radius", "500",
 		"sort", "price")},
+	{"ParcelBuildingPermits", func(ctx context.Context, c *Client) error {
+		return errorOf(c.ParcelBuildingPermits(ctx, " 34172000SE0104 ", "fr", PermitFilters{
+			Radius: 1000, Types: []string{"building_permit", "demolition_permit"}, Statuses: []string{"started"},
+			Works: []string{"new_build"}, Uses: []string{"housing", "offices"}, Features: []string{"solar"},
+			From: "2024", To: "2026-06", RegisteredSince: "2026-10", MinDwellings: 10, MinNewArea: 500.5,
+			CompaniesOnly: true, Sort: "dwellings", Cursor: "2", Limit: 50,
+		}))
+	}, "/v1/parcels/34172000SE0104/building-permits", params("country", "FR", "radius", "1000",
+		"type", "building_permit,demolition_permit", "status", "started", "work", "new_build", "use", "housing,offices",
+		"feature", "solar", "from", "2024", "to", "2026-06", "registeredSince", "2026-10", "minDwellings", "10",
+		"minNewArea", "500.5", "companiesOnly", "true", "sort", "dwellings", "cursor", "2", "limit", "50")},
+	{"SearchBuildingPermits", func(ctx context.Context, c *Client) error {
+		return errorOf(c.SearchBuildingPermits(ctx, teste, PermitFilters{Radius: 500}))
+	}, "/v1/search/building-permits", params("country", "FR", "lat", "44.5487", "lng", "-1.1666", "radius", "500")},
+	{"ParcelCropHistory", func(ctx context.Context, c *Client) error {
+		return errorOf(c.ParcelCropHistory(ctx, "28070000ZH0036", CropHistoryOptions{Country: "FR", From: 2018, To: 2025,
+			Language: "es"}))
+	}, "/v1/parcels/28070000ZH0036/crop-history", params("country", "FR", "from", "2018", "to", "2025", "lang", "es")},
 	{"ParcelLandValue", func(ctx context.Context, c *Client) error {
 		return errorOf(c.ParcelLandValue(ctx, "12050102300744", "DE"))
 	}, "/v1/parcels/12050102300744/land-value", params("country", "DE")},
@@ -301,6 +319,8 @@ func TestWhatCannotWorkIsRefusedWithoutCalling(t *testing.T) {
 		err        error
 	}{
 		{"sales of no parcel", "reference", errorOf(c.ParcelSales(ctx, " ", "", SalesFilters{}))},
+		{"permits of no parcel", "reference", errorOf(c.ParcelBuildingPermits(ctx, " ", "", PermitFilters{}))},
+		{"crops of no parcel", "reference", errorOf(c.ParcelCropHistory(ctx, "", CropHistoryOptions{}))},
 		{"land value of no parcel", "reference", errorOf(c.ParcelLandValue(ctx, "", ""))},
 		{"planning of no parcel", "reference", errorOf(c.ParcelPlanning(ctx, "", ""))},
 		{"buildings of no parcel", "reference", errorOf(c.ParcelBuildings(ctx, "", BuildingsOptions{}))},

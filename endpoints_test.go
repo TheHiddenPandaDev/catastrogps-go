@@ -402,7 +402,7 @@ func TestAmbiguousReferenceFlow(t *testing.T) {
 }
 
 func TestDefaultBaseURLIsTheEnglishAPIHost(t *testing.T) {
-	if DefaultBaseURL != "https://api.parcelgps.com" || Version != "2.6.1" {
+	if DefaultBaseURL != "https://api.parcelgps.com" || Version != "2.7.0" {
 		t.Fatalf("base %s version %s", DefaultBaseURL, Version)
 	}
 	path, err := parcelPath("R", "/units")

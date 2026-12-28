@@ -17,7 +17,11 @@ var EnergyCountryCodes = []string{"ES", "FR", "IT", "LV", "NA", "PV"}
 
 var CompanyCountryCodes = []string{"FR"}
 
-var AreaCountryCodes = []string{"AT", "DE", "ES", "FR", "HR", "IE", "IT", "LV", "NA", "PT", "PV"}
+var PermitCountryCodes = []string{"FR"}
+
+var CropHistoryCountryCodes = []string{"AT", "BE", "FI", "FR", "PT", "SE"}
+
+var AreaCountryCodes = []string{"AT", "DE", "ES", "FR", "HR", "IE", "IT", "LU", "LV", "NA", "PT", "PV"}
 
 var FieldCountryCodes = []string{
 	"AT", "BE", "BG", "CZ", "DE", "DK", "ES", "FI", "FR", "IE", "LV", "NA", "NL", "PL", "PT", "PV", "SE", "SI", "SK",
@@ -25,5 +29,5 @@ var FieldCountryCodes = []string{
 
 var ParcelMapCodes = []string{
 	"AT", "BE", "BG", "CZ", "DE", "DE-BB", "DE-NW", "EE", "ES", "FI", "FR",
-	"GR", "HR", "IE", "IT", "LI", "LT", "LV", "NL", "NO", "PL", "PT", "SI",
+	"GR", "HR", "IE", "IT", "LI", "LT", "LU", "LV", "NL", "NO", "PL", "PT", "SI",
 }

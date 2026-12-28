@@ -74,7 +74,7 @@ func TestTextsAndReferencesWithDetailsGoTogether(t *testing.T) {
 	}
 }
 
-func TestThePeriodOfTheWholeBatchAndTheSeventeenLayers(t *testing.T) {
+func TestThePeriodOfTheWholeBatchAndTheNineteenLayers(t *testing.T) {
 	api := newFakeAPI(t, accepted)
 	must[Batch](t)(api.client(t).SubmitBatch(context.Background(), BatchRequest{References: []string{"A"},
 		Layers: BatchLayers, Days: Period("2025-07-01", "2025-07-03")}))
@@ -83,7 +83,7 @@ func TestThePeriodOfTheWholeBatchAndTheSeventeenLayers(t *testing.T) {
 	if body["from"] != "2025-07-01" || body["to"] != "2025-07-03" || hasDate {
 		t.Fatalf("body %v", body)
 	}
-	if layers, _ := body["layers"].([]any); len(layers) != 17 {
+	if layers, _ := body["layers"].([]any); len(layers) != 19 {
 		t.Fatalf("%d layers", len(layers))
 	}
 }

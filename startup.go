@@ -31,6 +31,8 @@ const (
 	LayerCompanies         = "companies"
 	LayerNotices           = "notices"
 	LayerChanges           = "changes"
+	LayerCropHistory       = "crop-history"
+	LayerBuildingPermits   = "building-permits"
 	ReportLayerRisks       = "risks"
 	ReportLayerWater       = "water"
 	ReportLayerSoil        = "soil"
@@ -44,7 +46,7 @@ var (
 	BatchLayers  = []string{
 		LayerParcel, ReportLayerRisks, ReportLayerWater, ReportLayerSoil, ReportLayerProtections, ReportLayerServices,
 		LayerGrid, LayerPlanning, LayerLandValue, LayerSales, LayerBuildings, LayerEnergy, LayerWeather, LayerEUDR,
-		LayerCompanies, LayerNotices, LayerChanges,
+		LayerCompanies, LayerNotices, LayerChanges, LayerCropHistory, LayerBuildingPermits,
 	}
 )
 
