@@ -29,5 +29,5 @@ var FieldCountryCodes = []string{
 
 var ParcelMapCodes = []string{
 	"AT", "BE", "BG", "CZ", "DE", "DE-BB", "DE-NW", "EE", "ES", "FI", "FR",
-	"GR", "HR", "IE", "IT", "LI", "LT", "LU", "LV", "NL", "NO", "PL", "PT", "SI",
+	"GR", "HR", "IE", "IT", "LT", "LU", "LV", "NL", "NO", "PL", "PT", "SI",
 }

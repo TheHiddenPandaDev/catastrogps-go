@@ -1,6 +1,6 @@
 # catastrogps (Go)
 
-Official Go client for the [Catastro GPS API](https://www.catastrogps.es/developers): the official cadastre of **27 European countries, and partial in Sweden and Scotland**, with one API key, by cadastral reference or by coordinates. Standard library only, Go 1.21+.
+Official Go client for the [Catastro GPS API](https://www.catastrogps.es/developers): the official cadastre of **25 European countries, and partial in Sweden and Scotland**, with one API key, by cadastral reference or by coordinates. Standard library only, Go 1.21+.
 
 - Parcel by **official cadastral reference** or by **coordinates**, country detected for you.
 - **Address search** with ranked candidates.
@@ -10,7 +10,7 @@ Official Go client for the [Catastro GPS API](https://www.catastrogps.es/develop
 - **Weather** of any past day, what was **grown** each year, the **electricity grid** with its free capacity, and the **EUDR** file of a plot with its tree-loss screening.
 - Every **unit (dwelling, shop, garage) of a Spanish finca**, paginated and with `ETag` re-imports that cost nothing when nothing changed.
 - **Terrain** (Copernicus DEM relief, Natura 2000 and national protected areas, ERA5-Land climate normals) and **ground motion** (Copernicus EGMS, mm/year).
-- **Subparcels**: what grows on each part of the parcel (Spain with the foral territories, AT, DE, CZ, NL, FR, PT, SE, CH, FI, BE, IE, SI, EE, GR), with crop names in 10 languages and a free crop catalogue.
+- **Subparcels**: what grows on each part of the parcel (Spain with the foral territories, AT, DE, CZ, NL, FR, PT, SE, FI, BE, IE, SI, EE, GR), with crop names in 10 languages and a free crop catalogue.
 - **SIGPAC**: every SIGPAC enclosure (recinto) of a Spanish parcel with land use, irrigation, slope, CAP eligibility, incidents and outline, also as a GeoJSON download.
 - **Neighbours** of a parcel, and the Spanish provinces, municipalities and streets the address search expects.
 - Outline, solar, agriculture, market, score, value history, comparison, KML / GPX exports and **parcel maps** for the browser.
@@ -324,7 +324,7 @@ Timeouts, network errors, rate limits and 502/503/504 are retried up to `WithMax
 
 ## Coverage
 
-The official cadastre of 27 European countries, and partial in Sweden and Scotland. The Basque Country and Navarre have their own cadastres inside Spain, with codes of their own.
+The official cadastre of 25 European countries, and partial in Sweden and Scotland. The Basque Country and Navarre have their own cadastres inside Spain, with codes of their own.
 
 | Code | Country / region | Reference | Coordinates | Address | Notes |
 |------|------------------|:---:|:---:|:---:|-------|
@@ -333,8 +333,7 @@ The official cadastre of 27 European countries, and partial in Sweden and Scotla
 | `FR` · `IT` · `AT` · `NL` · `PL` | France, Italy, Austria, Netherlands, Poland | Yes | Yes | Yes | |
 | `DE` | Germany | Yes | Yes | Yes | 15 of 16 Länder: **not Bavaria** |
 | `BE` · `CZ` · `DK` · `NO` · `FI` · `EE` | Belgium, Czechia, Denmark, Norway, Finland, Estonia | Yes | Yes | Yes | Belgium is slow (3-15 s) |
-| `LT` · `SI` · `SK` · `BG` · `LU` · `LI` · `IS` · `CY` | Lithuania, Slovenia, Slovakia, Bulgaria, Luxembourg, Liechtenstein, Iceland, Cyprus | Yes | Yes | Yes | |
-| `CH` | Switzerland | Yes | Partial | Yes | Not in cantons that publish no parcels (e.g. Vaud) |
+| `LT` · `SI` · `SK` · `BG` · `LU` · `IS` · `CY` | Lithuania, Slovenia, Slovakia, Bulgaria, Luxembourg, Iceland, Cyprus | Yes | Yes | Yes | |
 | `GR` · `LV` | Greece · Latvia | With `country` | Yes | Yes | |
 | `PT` | Portugal | Yes | Partial | Partial | The cadastre does not cover Lisbon, Porto or Coimbra |
 | `IE` | Ireland | With `country` | Partial | Partial | Registered land; numeric SP_ID |

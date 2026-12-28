@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7.1 (2026-12-28)
+
+- Switzerland (`CH`) and Liechtenstein (`LI`) leave the API: the licence of their cadastral map only covers our own website and app. A parcel there answers `422` with `reason: licence`, not charged. The weather and the electricity grid of a point still answer in both.
+- `ParcelMapCodes` no longer lists `LI`.
+- README: the API has the full cadastre of 25 European countries, and part of Sweden and Scotland.
+
 ## 2.7.0 (2026-12-28)
 
 - Building permits of France (Growth plan): `ParcelBuildingPermits`, `ParcelBuildingPermitPages`, `SearchBuildingPermits` and `SearchBuildingPermitPages`. 2.8 million permits granted since 2013, on a parcel or around a point, with the company that asked for each one.
