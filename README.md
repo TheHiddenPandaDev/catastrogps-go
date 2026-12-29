@@ -3,7 +3,7 @@
 Official Go client for the [Catastro GPS API](https://www.catastrogps.es/developers): the official cadastre of **25 European countries, and partial in Sweden and Scotland**, with one API key, by cadastral reference or by coordinates. Standard library only, Go 1.21+.
 
 - Parcel by **official cadastral reference** or by **coordinates**, country detected for you.
-- **Address search** with ranked candidates.
+- **Address search** with ranked candidates, and the **risks** of the parcel at an address.
 - **Find parcels**: by use, year, dwellings, areas or crop in Spain, every parcel inside an area, the fields of a crop, or the land of a company in France.
 - **Prices**: real sales nearby with medians per m², official land values and farmland prices.
 - **What stands there and what may be built**: buildings, planning zones, energy certificates and the building permits of France.
@@ -14,7 +14,7 @@ Official Go client for the [Catastro GPS API](https://www.catastrogps.es/develop
 - **SIGPAC**: every SIGPAC enclosure (recinto) of a Spanish parcel with land use, irrigation, slope, CAP eligibility, incidents and outline, also as a GeoJSON download.
 - **Neighbours** of a parcel, and the Spanish provinces, municipalities and streets the address search expects.
 - Outline, solar, agriculture, market, score, value history, comparison, KML / GPX exports and **parcel maps** for the browser.
-- **Batches** of up to 1,000 parcels with 19 layers.
+- **Batches** of up to 1,000 parcels, by reference or by address, with 19 layers.
 - Monthly quota, prepaid overage balance and per-minute limit read from every response.
 
 **Free tier: 25 calls a month, forever. Failed lookups are not charged.** Get a key at [catastrogps.es/developers](https://www.catastrogps.es/developers).
@@ -90,7 +90,8 @@ fmt.Println(parcel.Municipality, parcel.ParcelArea, parcel.Latitude, parcel.Long
 | `SearchNotices(ctx, NoticeSearch{...})` | `GET /v1/notices` | **Startup.** Filters by country, municipality, kind, dates, `HasParcels`; page with `NextCursor` |
 | `ParcelChanges(ctx, ref, country, since)` | `GET /v1/parcels/{ref}/changes` | **Startup.** ES only (surface, use, outline); `Monitored` says whether we keep snapshots |
 | `ReportLayer(ctx, ref, ReportLayerRisks\|Water\|Soil\|Protections\|Services, country)` | `GET /v1/parcels/{ref}/{layer}` | **Startup.** Level and one sentence per item; limited in different parcels per month (Startup 2,000, Growth 10,000); show `Attribution` ("Source: Catastro GPS") |
-| `SubmitBatch(ctx, BatchRequest{...})`, `GetBatch(ctx, id)`, `GetBatchPage(ctx, id, BatchPageOptions{Cursor, Limit})`, `BatchPages(...)`, `WaitBatch(ctx, id, every)`, `BatchCSV(ctx, id)`, `BatchGeoJSON(ctx, id)` | `POST /v1/batch`, `GET /v1/batch/{id}` | **Startup.** Up to 1,000 references and 19 layers; `grid`, `crop-history`, `building-permits`, `eudr` and `companies` need Growth. The units are set aside when it is accepted and what finds nothing comes back at the end; reading is free. See [Batches](#batches) |
+| `SearchRisks(ctx, address, country)` | `GET /v1/search/risks` | **Startup plan and above.** The risks of the parcel at an exact address, each with a level and one sentence: flood, wildfire, earthquake, drought, heat and more, as they are today, not a forecast. Same monthly limit as `ReportLayer`. 24 countries (`ExactAddressCountryCodes`): AT, BE, BG, CY, CZ, DE, DK, EE, ES, FI, FR, GR, IE, IS, IT, LT, LU, LV, NL, NO, PL, PT, SI, SK; `ES` also finds the Basque Country and Navarre |
+| `SubmitBatch(ctx, BatchRequest{...})`, `GetBatch(ctx, id)`, `GetBatchPage(ctx, id, BatchPageOptions{Cursor, Limit})`, `BatchPages(...)`, `WaitBatch(ctx, id, every)`, `BatchCSV(ctx, id)`, `BatchGeoJSON(ctx, id)` | `POST /v1/batch`, `GET /v1/batch/{id}` | **Startup.** Up to 1,000 references or addresses and 19 layers; `grid`, `crop-history`, `building-permits`, `eudr` and `companies` need Growth. The units are set aside when it is accepted and what finds nothing comes back at the end; reading is free. See [Batches](#batches) |
 | `CreateWatchlist`, `ListWatchlists`, `GetWatchlist`, `DeleteWatchlist`, `AddWatchlistParcels`, `ListWatchlistParcels`, `RemoveWatchlistParcel` | `/v1/watchlists...` | **Growth plan and above.** Up to 10,000 references per call and 50,000 watched parcels per organisation |
 | `CreateWatchZone`, `ListWatchZones`, `GetWatchZone`, `DeleteWatchZone` | `/v1/watch-zones...` | **Growth.** GeoJSON polygon up to 2,500 km² or up to 500 municipality codes; up to 100 zones |
 | `ListEvents(ctx, EventQuery{...})` | `GET /v1/events` | **Growth.** Free. `notice.published`, `opportunity.published`, `parcel.changed`, `hazard.fire`, `hazard.flood` |
@@ -234,6 +235,20 @@ err = json.Unmarshal(batch.Results[0].Layers[catastrogps.LayerWeather], &weather
 declaration, err := client.BatchGeoJSON(ctx, job.ID)
 ```
 
+A row can also be a postal address, with its country next to it or for the whole batch:
+
+```go
+job, err := client.SubmitBatch(ctx, catastrogps.BatchRequest{
+	DetailedReferences: []catastrogps.BatchReference{
+		{Address: "Calle Gran Vía 31, Madrid", Country: "ES"},
+		{Address: "Damrak 1, 1012 LG Amsterdam", Country: "NL"},
+	},
+	Layers: []string{catastrogps.LayerParcel, catastrogps.ReportLayerRisks},
+})
+```
+
+Each result has the official address that was found in `MatchedAddress`. It needs the exact house number: a row without a parcel is `not_found`, is not charged and brings the closest addresses in `SimilarAddresses`. Address search works in 24 countries (`ExactAddressCountryCodes`).
+
 The layers are in `BatchLayers`: `parcel`, `risks`, `water`, `soil`, `protections`, `services`, `grid`, `planning`, `land-value`, `sales`, `buildings`, `energy`, `weather`, `eudr`, `companies`, `notices`, `changes`, `crop-history` and `building-permits`: 1 unit each, `eudr` 5. `weather` needs a day (`Day`, or `Period`) for the whole batch or in each reference. The references with details go after the plain ones. Large batches come in pages: `WaitBatch` reads them all and gives you every result, and `BatchPages` gives them one by one. `BatchCSV` is the whole batch in one file and `BatchGeoJSON` is the EUDR file of all its plots.
 
 ## Crops and subparcels
@@ -299,7 +314,7 @@ What each call costs:
 | `SearchFields` | 1 per field; 1 for the totals alone |
 | `EUDRPlot`, `EUDRGeoJSON` | 5 |
 | Maps | 1 per 100 tiles with parcels |
-| `SubmitBatch` | The sum of its layers, only for what it finds |
+| `SubmitBatch` | The sum of its layers, only for what it finds; finding an address is charged too (see the [API reference](https://www.parcelgps.com/en/api/docs)) |
 | `ParcelMaps`, `TileJSON`, `SearchFilters`, `FieldCrops`, `CropCatalog`, `Resolve`, reading a batch, `ListEvents` | Free |
 
 ## Errors
@@ -314,7 +329,7 @@ Every API error is an `*APIError` (`StatusCode`, `Code`, `Message`, `Details`, `
 | `ErrQuotaExceeded` | 429 `KEY_AUTH_004`: monthly quota and prepaid balance used up. Never retried |
 | `ErrRateLimited` | 429 `KEY_RATE_002` / `RATE_LIMIT_EXCEEDED`: per-minute limit of your plan (Free 10, Developer 60, Startup 120, Growth 300) or the per-IP guard |
 | `ErrValidation` | 400, other 422: a parameter that is not valid, or a country or place without that data (`SAL_003`, `LVL_003`, `PLN_003`...). `Options()` lists the values the API takes, when it sends them |
-| `ErrAuthentication`, `ErrForbidden`, `ErrNotFound` | 401, 403, 404 |
+| `ErrAuthentication`, `ErrForbidden`, `ErrNotFound` | 401, 403, 404; after `SearchRisks`, `SimilarAddresses()` lists the closest addresses |
 | `ErrPlanRequired` (also `ErrForbidden`) | 403 `KEY_PLAN_001`: the key's plan does not include the endpoint; `Message` says which plan does; not charged, not retried |
 | `ErrPlanLimit` | 429 `KEY_LAYER_001` (different parcels per month of report layers) or `BAT_015` (not enough units for the batch); not retried |
 | `ErrServiceUnavailable` | 503: the official source is down; `RetryAfter` set |

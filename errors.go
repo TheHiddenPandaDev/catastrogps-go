@@ -92,6 +92,7 @@ type errorDetails struct {
 	Place              string               `json:"place"`
 	ParcelNumber       string               `json:"parcelNumber"`
 	Options            []string             `json:"options"`
+	SimilarAddresses   []AddressCandidate   `json:"similarAddresses"`
 	Location           *struct {
 		Lat     float64 `json:"latitude"`
 		Lng     float64 `json:"longitude"`
@@ -126,6 +127,10 @@ func (e *APIError) Feature() string {
 
 func (e *APIError) Options() []string {
 	return e.details().Options
+}
+
+func (e *APIError) SimilarAddresses() []AddressCandidate {
+	return e.details().SimilarAddresses
 }
 
 func (e *APIError) PlaceLocation() *PlaceLocation {

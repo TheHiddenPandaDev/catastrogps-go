@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	Version           = "2.7.0"
+	Version           = "2.8.0"
 	DefaultBaseURL    = "https://api.parcelgps.com"
 	DefaultTimeout    = 30 * time.Second
 	DefaultMaxRetries = 2

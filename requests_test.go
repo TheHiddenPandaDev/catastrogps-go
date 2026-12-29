@@ -85,6 +85,12 @@ var endpointCases = []endpointCase{
 	{"SearchPlanning", func(ctx context.Context, c *Client) error {
 		return errorOf(c.SearchPlanning(ctx, potsdam))
 	}, "/v1/search/planning", potsdamQuery},
+	{"SearchRisks", func(ctx context.Context, c *Client) error {
+		return errorOf(c.SearchRisks(ctx, " Damrak 1, 1012 LG Amsterdam ", "nl"))
+	}, "/v1/search/risks", params("address", "Damrak 1, 1012 LG Amsterdam", "country", "NL")},
+	{"SearchRisks in Spain", func(ctx context.Context, c *Client) error {
+		return errorOf(c.SearchRisks(ctx, "Calle Gloria 51, Santa Cruz de Mudela", ""))
+	}, "/v1/search/risks", params("address", "Calle Gloria 51, Santa Cruz de Mudela")},
 	{"ParcelBuildings", func(ctx context.Context, c *Client) error {
 		return errorOf(c.ParcelBuildings(ctx, "ZDK00-A-2605", BuildingsOptions{Country: "NL", Geometry: "polygon"}))
 	}, "/v1/parcels/ZDK00-A-2605/buildings", params("country", "NL", "geometry", "polygon")},
@@ -334,6 +340,7 @@ func TestWhatCannotWorkIsRefusedWithoutCalling(t *testing.T) {
 		{"area in no country", "country", errorOf(c.SearchArea(ctx, AreaSearch{BBox: &farmBox}))},
 		{"fields in no country", "country", errorOf(c.SearchFields(ctx, FieldSearch{Circle: &rioja}))},
 		{"land value nowhere", "lat must", errorOf(c.SearchLandValue(ctx, Point{"DE", 91, 0}))},
+		{"risks at no address", "address must not be empty", errorOf(c.SearchRisks(ctx, "  ", "ES"))},
 		{"planning nowhere", "lat must", errorOf(c.SearchPlanning(ctx, Point{"DE", 0, 181}))},
 		{"weather nowhere", "lat must", errorOf(c.SearchWeather(ctx, Point{"DE", math.NaN(), 0}, day))},
 		{"parcels nowhere", "lat must", errorOf(c.SearchParcels(ctx,

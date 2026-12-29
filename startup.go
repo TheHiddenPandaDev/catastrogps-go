@@ -132,13 +132,15 @@ type LayerItem struct {
 type ReportLayer struct {
 	Reference   string      `json:"reference"`
 	Country     string      `json:"country"`
+	Address     string      `json:"address,omitempty"`
 	Layer       string      `json:"layer"`
 	Items       []LayerItem `json:"items"`
 	Attribution string      `json:"attribution"`
 }
 
 type BatchReference struct {
-	Reference       string `json:"reference"`
+	Reference       string `json:"reference,omitempty"`
+	Address         string `json:"address,omitempty"`
 	Country         string `json:"country,omitempty"`
 	ProducerName    string `json:"producerName,omitempty"`
 	ProductionPlace string `json:"productionPlace,omitempty"`
@@ -165,15 +167,23 @@ type BatchPageOptions struct {
 	Limit  int
 }
 
+type SimilarAddress struct {
+	Reference string `json:"reference,omitempty"`
+	Address   string `json:"address"`
+}
+
 type BatchResult struct {
-	Index       int                        `json:"index"`
-	Reference   string                     `json:"reference"`
-	Status      string                     `json:"status"`
-	Country     string                     `json:"country,omitempty"`
-	Units       *int                       `json:"units,omitempty"`
-	Layers      map[string]json.RawMessage `json:"layers,omitempty"`
-	LayerErrors map[string]string          `json:"layerErrors,omitempty"`
-	Error       string                     `json:"error,omitempty"`
+	Index            int                        `json:"index"`
+	Reference        string                     `json:"reference"`
+	Address          string                     `json:"address,omitempty"`
+	MatchedAddress   string                     `json:"matchedAddress,omitempty"`
+	Status           string                     `json:"status"`
+	Country          string                     `json:"country,omitempty"`
+	Units            *int                       `json:"units,omitempty"`
+	Layers           map[string]json.RawMessage `json:"layers,omitempty"`
+	LayerErrors      map[string]string          `json:"layerErrors,omitempty"`
+	Error            string                     `json:"error,omitempty"`
+	SimilarAddresses []SimilarAddress           `json:"similarAddresses,omitempty"`
 }
 
 type Batch struct {
@@ -273,6 +283,25 @@ func (c *Client) ReportLayer(ctx context.Context, reference, layer, country stri
 	return getParcelData[ReportLayer](ctx, c, reference, "/"+layer, country)
 }
 
+func (c *Client) SearchRisks(ctx context.Context, address, country string) (*ReportLayer, error) {
+	trimmed := strings.TrimSpace(address)
+	if trimmed == "" {
+		return nil, errors.New("catastrogps: address must not be empty")
+	}
+	q := countryQuery(country)
+	q.Set("address", trimmed)
+	return call[ReportLayer](ctx, c, http.MethodGet, "/v1/search/risks", q, nil)
+}
+
+func (r BatchReference) trimmed() BatchReference {
+	r.Reference = strings.TrimSpace(r.Reference)
+	r.Address = strings.TrimSpace(r.Address)
+	if r.Reference != "" {
+		r.Address = ""
+	}
+	return r
+}
+
 func (r BatchRequest) body() (*batchBody, error) {
 	body := &batchBody{Layers: r.Layers, Country: strings.TrimSpace(r.Country), Days: r.Days}
 	everyReferenceHasDays := true
@@ -282,12 +311,16 @@ func (r BatchRequest) body() (*batchBody, error) {
 			everyReferenceHasDays = false
 		}
 	}
-	for _, reference := range r.DetailedReferences {
-		reference.Reference = strings.TrimSpace(reference.Reference)
-		if reference.Reference != "" {
-			body.References = append(body.References, reference)
-			everyReferenceHasDays = everyReferenceHasDays && reference.Days.complete()
+	for _, detailed := range r.DetailedReferences {
+		reference := detailed.trimmed()
+		if reference.Reference == "" && reference.Address == "" {
+			continue
 		}
+		if reference.Address != "" && reference.Country == "" && body.Country == "" {
+			return nil, errors.New("catastrogps: an address needs its country: set Country next to it or in the request")
+		}
+		body.References = append(body.References, reference)
+		everyReferenceHasDays = everyReferenceHasDays && reference.Days.complete()
 	}
 	if len(body.References) == 0 {
 		return nil, errors.New("catastrogps: references must not be empty")

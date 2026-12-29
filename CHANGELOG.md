@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.8.0 (2026-12-29)
+
+- Risks at an address (Startup plan): `SearchRisks`. The parcel that stands at an exact postal address and its risks, each with a level and one sentence, in 23 countries. The levels describe today's hazard, not climate scenarios for the future.
+- Batches take postal addresses next to references: `BatchReference.Address`. Each result brings `MatchedAddress`, or the closest addresses in `SimilarAddresses`.
+- `APIError.SimilarAddresses()`: the closest addresses, when no parcel has the exact one.
+- New list: `ExactAddressCountryCodes`, the 23 countries with address search.
+
 ## 2.7.1 (2026-12-28)
 
 - Switzerland (`CH`) and Liechtenstein (`LI`) leave the API: the licence of their cadastral map only covers our own website and app. A parcel there answers `422` with `reason: licence`, not charged. The weather and the electricity grid of a point still answer in both.

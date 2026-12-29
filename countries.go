@@ -2,6 +2,11 @@ package catastrogps
 
 var AgricultureCountryCodes = []string{"ES", "PV", "NA", "PT", "FR", "IT", "DE", "AT", "NL", "CZ", "PL"}
 
+var ExactAddressCountryCodes = []string{
+	"ES", "FR", "IT", "DE", "AT", "NL", "BE", "PL", "CZ", "NO", "FI",
+	"EE", "LV", "LT", "SI", "SK", "BG", "GR", "CY", "LU", "IS", "IE", "PT",
+}
+
 var SalesCountryCodes = []string{"FR", "LV", "PL"}
 
 var LandValueCountryCodes = []string{
